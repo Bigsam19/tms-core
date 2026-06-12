@@ -1,8 +1,18 @@
+public class CapacityReachedException : InvalidOperationException
+{
+    public string CourseCode { get; }
+
+    public CapacityReachedException(string courseCode)
+        : base($"Course {courseCode} has reached maximum capacity.")
+    {
+        CourseCode = courseCode;
+    }
+}
+
 public class EnrollmentService
 {
     public EnrollmentRecord ProcessRegistration(Student? student, Course? course)
     {
-        // Guard clauses — fail fast on bad input
         if (student is null)
             throw new ArgumentNullException(nameof(student));
 
@@ -10,9 +20,8 @@ public class EnrollmentService
             throw new ArgumentNullException(nameof(course));
 
         if (course.EnrolledCount >= course.Capacity)
-            throw new InvalidOperationException($"Course {course.Code} is full.");
+            throw new CapacityReachedException(course.Code);
 
-        // Switch expression — classify academic standing
         string standing = student.GPA switch
         {
             >= 3.5m => "Honors",
@@ -20,7 +29,7 @@ public class EnrollmentService
             _ => "Academic Warning"
         };
 
-        Console.WriteLine($"{student.Name} is in {standing}.");
+        Console.WriteLine($"  {student.Name} is in {standing}.");
 
         return new EnrollmentRecord(student.Id, course.Code, DateTime.UtcNow);
     }
